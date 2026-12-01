@@ -1,0 +1,10 @@
+# .github/metadata.yaml
+# Triaged by AI-assisted bulk pass (2026-04-29).
+description: "Safe, ergonomic memory-mapped file I/O and shared memory for Swift."
+topics:
+  - compositions
+  - memory
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: compositions
