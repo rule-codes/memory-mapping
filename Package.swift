@@ -20,7 +20,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(
-            url: "https://github.com/rule-codes/darwin-standard",
+            url: "https://github.com/rule-codes/apple-darwin",
             branch: "main"
         ),
         .package(
@@ -49,7 +49,7 @@ let package = Package(
                 ),
                 .product(
                     name: "Darwin Memory Standard",
-                    package: "darwin-standard",
+                    package: "apple-darwin",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS])
                 ),
                 .product(
