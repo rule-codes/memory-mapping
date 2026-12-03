@@ -24,7 +24,7 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/linux-standard",
+            url: "https://github.com/rule-codes/linux-kernel",
             branch: "main"
         ),
         .package(
@@ -54,7 +54,7 @@ let package = Package(
                 ),
                 .product(
                     name: "Linux Memory Standard",
-                    package: "linux-standard",
+                    package: "linux-kernel",
                     condition: .when(platforms: [.linux])
                 ),
             ]
