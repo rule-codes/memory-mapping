@@ -27,15 +27,7 @@ let package = Package(
             url: "https://github.com/rule-codes/linux-kernel",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/memory",
-            branch: "main",
-            traits: ["Lock", "Map", "Shared"]
-        ),
-        .package(
-            url: "https://github.com/rule-codes/memory-allocation",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared"]),
     ],
     targets: [
         .target(
@@ -45,7 +37,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocation",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(
                     name: "Darwin Memory Standard",
