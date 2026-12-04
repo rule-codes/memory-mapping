@@ -36,24 +36,6 @@ extension Memory.Allocation {
 extension Memory.Allocation.Statistics {
     public var bytes: Bytes { Bytes(self) }
     public var net: Net { Net(self) }
-
-    public struct Bytes: Sendable {
-        private let stats: Memory.Allocation.Statistics
-        init(_ stats: Memory.Allocation.Statistics) { self.stats = stats }
-    }
-
-    public struct Net: Sendable {
-        private let stats: Memory.Allocation.Statistics
-        init(_ stats: Memory.Allocation.Statistics) { self.stats = stats }
-    }
-}
-
-extension Memory.Allocation.Statistics.Bytes {
-    public var allocated: Int { stats.bytesAllocated }
-}
-
-extension Memory.Allocation.Statistics.Net {
-    public var allocations: Int { stats.allocations - stats.deallocations }
 }
 
 extension Memory.Allocation.Statistics {
