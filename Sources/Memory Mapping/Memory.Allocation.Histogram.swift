@@ -1,16 +1,18 @@
+public import Cardinal
+
 extension Memory.Allocation {
 
     public struct Histogram: Sendable {
         public let buckets: [Bucket]
 
-        public init(values: [Int], buckets bucketCount: Int) {
+        public init(values: [Int], buckets bucketCount: Cardinal) {
             let sorted = values.sorted()
-            guard bucketCount > 0, let min = sorted.first, let max = sorted.last else {
+            guard bucketCount > .zero, let min = sorted.first, let max = sorted.last else {
                 self.buckets = []
                 return
             }
             let span = max - min + 1
-            let bucketTotal = Swift.min(bucketCount, span)
+            let bucketTotal = Swift.min(Int(clamping: bucketCount), span)
             let bucketSize = span / bucketTotal
             var result: [Bucket] = []
             (0..<bucketTotal).forEach { i in
@@ -25,4 +27,10 @@ extension Memory.Allocation {
 }
 
 extension Memory.Allocation.Histogram {
+
+    @available(*, deprecated, message: "rewrite: Histogram(values: $0, buckets: Cardinal(UInt(clamping: $1)))")
+    @_disfavoredOverload
+    public init(values: [Int], buckets bucketCount: Int) {
+        self.init(values: values, buckets: Cardinal(UInt(clamping: bucketCount)))
+    }
 }

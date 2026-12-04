@@ -10,7 +10,8 @@ extension Memory.Allocation {
     public struct Statistics: Sendable, Equatable {
         public let allocations: Int
         public let deallocations: Int
-        public let bytesAllocated: Int
+        @usableFromInline
+        internal let allocatedBytes: Int
         public let availability: Availability
         public let scope: Scope
         public let instrumentation: Instrumentation
@@ -25,12 +26,17 @@ extension Memory.Allocation {
         ) {
             self.allocations = allocations
             self.deallocations = deallocations
-            self.bytesAllocated = bytesAllocated
+            self.allocatedBytes = bytesAllocated
             self.availability = availability
             self.scope = scope
             self.instrumentation = instrumentation
         }
     }
+}
+
+extension Memory.Allocation.Statistics {
+    @available(*, deprecated, renamed: "bytes.allocated")
+    public var bytesAllocated: Int { allocatedBytes }
 }
 
 extension Memory.Allocation.Statistics {
@@ -70,7 +76,7 @@ extension Memory.Allocation.Statistics {
         Self(
             allocations: current.allocations - baseline.allocations,
             deallocations: current.deallocations - baseline.deallocations,
-            bytesAllocated: current.bytesAllocated - baseline.bytesAllocated,
+            bytesAllocated: current.bytes.allocated - baseline.bytes.allocated,
             availability:
                 baseline.availability == .available && current.availability == .available
                 ? .available : .unavailable,

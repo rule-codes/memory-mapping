@@ -3,7 +3,7 @@ import Testing
 
 @testable import Memory_Mapping
 
-extension Memory.Advice {
+extension Memory.Map.Advice {
     enum Test {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -13,39 +13,39 @@ extension Memory.Advice {
 }
 
 #if os(macOS) || os(Linux)
-    extension Memory.Advice.Test.Unit {
+    extension Memory.Map.Advice.Test.Unit {
         @Test
         func `sequential advice on mapping`() throws {
             let map = try Memory.Map(anonymousLength: 4096, access: [.read, .write])
-            Memory.Advice.sequential(map)
+            Memory.Map.Advice.sequential(map)
             map.unmap()
         }
 
         @Test
         func `random advice on mapping`() throws {
             let map = try Memory.Map(anonymousLength: 4096, access: [.read, .write])
-            Memory.Advice.random(map)
+            Memory.Map.Advice.random(map)
             map.unmap()
         }
 
         @Test
         func `prefetch advice on mapping`() throws {
             let map = try Memory.Map(anonymousLength: 4096, access: [.read, .write])
-            Memory.Advice.prefetch(map)
+            Memory.Map.Advice.prefetch(map)
             map.unmap()
         }
 
         @Test
         func `forget advice on mapping`() throws {
             let map = try Memory.Map(anonymousLength: 4096, access: [.read, .write])
-            Memory.Advice.forget(map)
+            Memory.Map.Advice.forget(map)
             map.unmap()
         }
 
         @Test
         func `normal advice on mapping`() throws {
             let map = try Memory.Map(anonymousLength: 4096, access: [.read, .write])
-            Memory.Advice.normal(map)
+            Memory.Map.Advice.normal(map)
             map.unmap()
         }
 
@@ -61,7 +61,7 @@ extension Memory.Advice {
 #endif
 
 #if os(Windows)
-    extension Memory.Advice.Test.Unit {
+    extension Memory.Map.Advice.Test.Unit {
         @Test
         func `advice is no-op on Windows`() throws {
             let map = try Memory.Map.anonymous(length: 4096, access: [.read, .write])
@@ -71,10 +71,10 @@ extension Memory.Advice {
     }
 #endif
 
-extension Memory.Advice.Test.`Edge Case` {
+extension Memory.Map.Advice.Test.`Edge Case` {
 
 }
 
-extension Memory.Advice.Test.Performance {
+extension Memory.Map.Advice.Test.Performance {
 
 }

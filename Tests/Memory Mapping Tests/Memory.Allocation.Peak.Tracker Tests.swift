@@ -9,7 +9,7 @@ extension Memory.Test.Performance {
                 Array(repeating: UInt8(1), count: 1_048_576)
             }
             #expect(storage.count == 1_048_576)
-            #expect(peak.bytesAllocated > 0)
+            #expect(peak.bytes.allocated > 0)
             #expect(peak.allocations > 0)
         #endif
     }

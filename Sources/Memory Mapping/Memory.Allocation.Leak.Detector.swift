@@ -1,7 +1,7 @@
 extension Memory.Allocation.Leak {
 
     public final class Detector: Sendable {
-        private let baseline: Memory.Allocation.Statistics
+        internal let baseline: Memory.Allocation.Statistics
 
         public init() {
             self.baseline = Memory.Allocation.Statistics.capture()
@@ -15,7 +15,8 @@ extension Memory.Allocation.Leak.Detector {
         net.allocations > 0
     }
 
-    public func assertNone(
+    /// Throws `Memory.Allocation.Leak.Error.detected` when more allocations are live than at the baseline.
+    public func check(
         file: StaticString = #file,
         line: UInt = #line
     ) throws(Memory.Allocation.Leak.Error) {
@@ -33,27 +34,18 @@ extension Memory.Allocation.Leak.Detector {
 
 extension Memory.Allocation.Leak.Detector {
 
-    public var net: Net { Net(self) }
+    @available(*, deprecated, renamed: "check(file:line:)")
+    public func assertNone(
+        file: StaticString = #file,
+        line: UInt = #line
+    ) throws(Memory.Allocation.Leak.Error) {
+        try check(file: file, line: line)
+    }
 }
 
 extension Memory.Allocation.Leak.Detector {
 
-    public struct Net: Sendable {
-        private let detector: Memory.Allocation.Leak.Detector
-
-        internal init(_ detector: Memory.Allocation.Leak.Detector) {
-            self.detector = detector
-        }
-    }
-}
-
-extension Memory.Allocation.Leak.Detector.Net {
-
-    public var allocations: Int {
-        let current = Memory.Allocation.Statistics.capture()
-        let delta = Memory.Allocation.Statistics.delta(from: detector.baseline, to: current)
-        return delta.net.allocations
-    }
+    public var net: Net { Net(self) }
 }
 
 extension Memory.Allocation.Leak.Detector {

@@ -1,11 +1,6 @@
 public import Kernel
 
-extension Memory {
-
-    public typealias Advice = Memory.Map.Advice
-}
-
-extension Memory.Advice {
+extension Memory.Map.Advice {
 
     public static func sequential(_ map: borrowing Memory.Map) {
         map.advise(.sequential)

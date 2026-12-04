@@ -50,7 +50,7 @@ let package = Package(
                     package: "linux-kernel",
                     condition: .when(platforms: [.linux])
                 ),
-                .product(name: "Cardinal", package: "cardinal", condition: .when(platforms: [.linux])),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .testTarget(

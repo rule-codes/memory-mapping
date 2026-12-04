@@ -25,13 +25,13 @@ extension Memory.Allocation.Profiler.Bytes {
         percentile(50)
     }
 
-    public func percentile(_ p: Int) -> Int {
+    public func percentile(_ p: some BinaryInteger) -> Int {
         profiler.measurements.withLock { m in
             guard !m.isEmpty else { return 0 }
 
             let sorted = m.map(\.bytes.allocated).sorted()
             let index = Int(Double(sorted.count) * Double(p) / 100.0)
-            return sorted[min(index, sorted.count - 1)]
+            return sorted[min(index, sorted.endIndex - 1)]
         }
     }
 }

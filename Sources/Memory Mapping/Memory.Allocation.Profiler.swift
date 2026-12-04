@@ -1,3 +1,4 @@
+public import Cardinal
 import Synchronization
 
 extension Memory.Allocation {
@@ -68,10 +69,16 @@ extension Memory.Allocation.Profiler {
 
 extension Memory.Allocation.Profiler {
 
-    public func histogram(buckets: Int = 10) -> Memory.Allocation.Histogram {
+    public func histogram(buckets: Cardinal = 10) -> Memory.Allocation.Histogram {
         measurements.withLock { m in
             let bytes = m.map(\.bytes.allocated)
             return Memory.Allocation.Histogram(values: bytes, buckets: buckets)
         }
+    }
+
+    @available(*, deprecated, message: "rewrite: histogram(buckets: Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
+    public func histogram(buckets: Int) -> Memory.Allocation.Histogram {
+        histogram(buckets: Cardinal(UInt(clamping: buckets)))
     }
 }

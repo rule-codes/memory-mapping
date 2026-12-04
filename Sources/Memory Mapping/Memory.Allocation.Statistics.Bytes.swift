@@ -14,5 +14,5 @@ extension Memory.Allocation.Statistics {
 }
 
 extension Memory.Allocation.Statistics.Bytes {
-    public var allocated: Int { stats.bytesAllocated }
+    public var allocated: Int { stats.allocatedBytes }
 }
