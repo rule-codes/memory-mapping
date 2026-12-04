@@ -46,7 +46,7 @@ let package = Package(
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS])
                 ),
                 .product(
-                    name: "Linux Kernel",
+                    name: "Linux Kernel Memory Standard",
                     package: "linux-kernel",
                     condition: .when(platforms: [.linux])
                 ),

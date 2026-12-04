@@ -2,7 +2,7 @@
     internal import Darwin_Memory_Standard
 #elseif os(Linux)
     internal import Cardinal
-    internal import Linux_Kernel
+    internal import Linux_Kernel_Memory_Standard
 #endif
 
 extension Memory.Allocation {
