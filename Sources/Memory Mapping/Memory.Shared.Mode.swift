@@ -24,7 +24,7 @@ extension Memory.Shared {
 
 extension Memory.Shared.Mode {
 
-    @available(*, deprecated, message: "rewrite: Mode(access: $0, permissions: $2, options: $1)")
+    @available(*, deprecated, message: "rewrite: Mode.init(access: $0, permissions: $2, options: $1)")
     @_disfavoredOverload
     public init(
         access: Memory.Shared.Access,
