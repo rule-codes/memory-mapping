@@ -28,6 +28,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared"]),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
     ],
     targets: [
         .target(
@@ -45,10 +46,11 @@ let package = Package(
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS])
                 ),
                 .product(
-                    name: "Linux Memory Standard",
+                    name: "Linux Kernel",
                     package: "linux-kernel",
                     condition: .when(platforms: [.linux])
                 ),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(platforms: [.linux])),
             ]
         ),
         .testTarget(

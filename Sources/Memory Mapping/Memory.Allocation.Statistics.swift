@@ -1,7 +1,8 @@
 #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
     internal import Darwin_Memory_Standard
 #elseif os(Linux)
-    internal import Linux_Memory_Standard
+    internal import Cardinal
+    internal import Linux_Kernel
 #endif
 
 extension Memory.Allocation {
@@ -71,9 +72,9 @@ extension Memory.Allocation.Statistics {
         #elseif os(Linux)
             let statistics = Linux.Memory.Allocation.Statistics.capture()
             return Self(
-                allocations: statistics.allocations,
-                deallocations: statistics.deallocations,
-                bytesAllocated: statistics.bytesAllocated,
+                allocations: Int(bitPattern: statistics.allocations),
+                deallocations: Int(bitPattern: statistics.deallocations),
+                bytesAllocated: Int(bitPattern: statistics.bytesAllocated),
                 availability: .available,
                 scope: .thread,
                 instrumentation: .interposed
