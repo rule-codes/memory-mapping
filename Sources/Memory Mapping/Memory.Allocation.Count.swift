@@ -37,6 +37,6 @@ extension Memory.Allocation.Count {
 
     /// The count from `earlier` to `self`.
     public func since(_ earlier: Self) -> Self {
-        Self(calls: Cardinal(calls.rawValue - earlier.calls.rawValue))
+        Self(calls: calls.subtract.saturating(earlier.calls))
     }
 }
