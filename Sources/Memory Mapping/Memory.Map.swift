@@ -81,8 +81,8 @@ public import Kernel
 
             self.init(
                 region: region,
-                offsetDelta: Memory.Address.Count(UInt(delta.underlying)),
-                userLength: Memory.Address.Count(UInt(userLen.underlying)),
+                offset: Memory.Address.Count(UInt(delta.underlying)),
+                length: Memory.Address.Count(UInt(userLen.underlying)),
                 access: access,
                 sharing: sharing,
                 safety: effectiveSafety,
@@ -264,8 +264,8 @@ extension Memory.Map {
 
             self.init(
                 region: region,
-                offsetDelta: .zero,
-                userLength: Memory.Address.Count(UInt(length.underlying)),
+                offset: .zero,
+                length: Memory.Address.Count(UInt(length.underlying)),
                 access: access,
                 sharing: sharing,
                 safety: .unchecked,
@@ -478,7 +478,7 @@ extension Memory.Map {
         }
         let buffer = unsafe UnsafeRawBufferPointer(
             start: base,
-            count: Int(bitPattern: _userLength.underlying.rawValue)
+            count: Int(bitPattern: _length.underlying.rawValue)
         )
         return try unsafe body(buffer)
     }
@@ -492,7 +492,7 @@ extension Memory.Map {
         }
         let buffer = unsafe UnsafeMutableRawBufferPointer(
             start: base,
-            count: Int(bitPattern: _userLength.underlying.rawValue)
+            count: Int(bitPattern: _length.underlying.rawValue)
         )
         return try unsafe body(buffer)
     }
@@ -553,20 +553,18 @@ extension Memory.Map {
 
     public var baseAddress: UnsafeRawPointer? {
         guard let base = mappingBaseAddress else { return nil }
-        return unsafe base.pointer.advanced(by: Int(bitPattern: _offsetDelta.underlying.rawValue))
+        return unsafe base.pointer.advanced(by: Int(bitPattern: _offset.underlying.rawValue))
     }
 
     public var mutableBaseAddress: UnsafeMutableRawPointer? {
         guard access.allows.write, let base = mappingBaseAddress else { return nil }
-        return unsafe base.mutablePointer.advanced(
-            by: Int(bitPattern: _offsetDelta.underlying.rawValue)
+        return unsafe UnsafeMutableRawPointer(base).advanced(
+            by: Int(bitPattern: _offset.underlying.rawValue)
         )
     }
 
-    public var length: Memory.Address.Count { _userLength }
-
     public var endIndex: Index {
-        Index(Ordinal(_userLength.underlying.rawValue))
+        Index(Ordinal(_length.underlying.rawValue))
     }
 
     public var isMapped: Bool { _region != nil }
@@ -584,6 +582,6 @@ extension Memory.Map {
     public var debugDescription: Swift.String {
         let status = isMapped ? "mapped" : "unmapped"
         return
-            "Map(\(status), length: \(_userLength), access: \(access), sharing: \(sharing), safety: \(safety))"
+            "Map(\(status), length: \(_length), access: \(access), sharing: \(sharing), safety: \(safety))"
     }
 }

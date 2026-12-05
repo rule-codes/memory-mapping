@@ -25,15 +25,15 @@ extension Memory.Shared.Test.Unit {
     func `mode from array literal`() {
         let mode: Memory.Shared.Mode = [.read, .write]
         let access = mode.access
-        #expect(access == .readWrite)
+        #expect(access == .both)
     }
 
     @Test
     func `mode with create option`() {
-        let mode = Memory.Shared.Mode(access: .readWrite, options: .create)
+        let mode = Memory.Shared.Mode(access: .both, options: .create)
         let access = mode.access
         let options = mode.options
-        #expect(access == .readWrite)
+        #expect(access == .both)
         #expect(options.contains(.create))
     }
 
@@ -42,7 +42,7 @@ extension Memory.Shared.Test.Unit {
         let mode = Memory.Shared.Mode.create.exclusive
         let access = mode.access
         let options = mode.options
-        #expect(access == .readWrite)
+        #expect(access == .both)
         #expect(options.contains(.create))
         #expect(options.contains(.exclusive))
     }
@@ -52,7 +52,7 @@ extension Memory.Shared.Test.Unit {
         let mode = Memory.Shared.Mode.create.truncate
         let access = mode.access
         let options = mode.options
-        #expect(access == .readWrite)
+        #expect(access == .both)
         #expect(options.contains(.create))
         #expect(options.contains(.truncate))
     }
