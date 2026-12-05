@@ -211,7 +211,7 @@ extension Memory.Map.Test.Unit {
         @Test
         func `file-backed mapping reads content`() throws {
             let content = "Hello, Memory Map!"
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             let map = try Memory.Map(
                 fileDescriptor: tempFile.descriptor,
@@ -230,7 +230,7 @@ extension Memory.Map.Test.Unit {
             let readContent = Swift.String(decoding: bytes, as: UTF8.self)
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
 
             #expect(isMapped)
             #expect(length == Memory.Address.Count(UInt(content.utf8.count)))
@@ -240,7 +240,7 @@ extension Memory.Map.Test.Unit {
         @Test
         func `file-backed mapping with read/write modifies file`() throws {
             let content = "0123456789"
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             let map = try Memory.Map(
                 fileDescriptor: tempFile.descriptor,
@@ -256,7 +256,7 @@ extension Memory.Map.Test.Unit {
             let byte0 = map[0]
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
 
             #expect(byte0 == Byte(bitPattern: 65))
         }
@@ -264,7 +264,7 @@ extension Memory.Map.Test.Unit {
         @Test
         func `copy-on-write does not modify original`() throws {
             let content = "Original"
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             let map = try Memory.Map(
                 fileDescriptor: tempFile.descriptor,
@@ -280,7 +280,7 @@ extension Memory.Map.Test.Unit {
             let newByte = map[0]
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
 
             #expect(newByte == Byte(bitPattern: 99))
             #expect(originalByte == Byte(UInt8(ascii: "O")))
@@ -289,7 +289,7 @@ extension Memory.Map.Test.Unit {
         @Test
         func `static factory open() works`() throws {
             let content = "Factory test"
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             let map = try Memory.Map.open(
                 fileDescriptor: tempFile.descriptor,
@@ -300,7 +300,7 @@ extension Memory.Map.Test.Unit {
             let isMapped = map.isMapped
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
 
             #expect(isMapped)
         }
@@ -321,7 +321,7 @@ extension Memory.Map.Test.Unit {
         @Test
         func `bytes range with offset and length`() throws {
             let content = Swift.String(repeating: "X", count: 8192)
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             let map = try Memory.Map(
                 fileDescriptor: tempFile.descriptor,
@@ -333,7 +333,7 @@ extension Memory.Map.Test.Unit {
             let length = map.length
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
 
             #expect(length == 1024)
         }
@@ -344,7 +344,7 @@ extension Memory.Map.Test.Unit {
         func `mmap offset mapping for io_uring-style APIs`() throws {
 
             let content = Swift.String(repeating: "X", count: 8192)
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             let map = try Memory.Map(
                 fileDescriptor: tempFile.descriptor,
@@ -358,7 +358,7 @@ extension Memory.Map.Test.Unit {
             let length = map.length
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
 
             #expect(isMapped)
             #expect(length == 4096)
@@ -384,7 +384,7 @@ extension Memory.Map.Test.Unit {
         @Test
         func `sync async flag`() throws {
             let content = "Sync test"
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             let map = try Memory.Map(
                 fileDescriptor: tempFile.descriptor,
@@ -400,7 +400,7 @@ extension Memory.Map.Test.Unit {
             try map.sync(completion: .scheduled)
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
         }
     #endif
 
@@ -447,7 +447,7 @@ extension Memory.Map.Test.Unit {
             let firstHalf = Swift.String(repeating: "A", count: 4096)
             let secondHalf = Swift.String(repeating: "B", count: 4096)
             let content = firstHalf + secondHalf
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             var map = try Memory.Map(
                 fileDescriptor: tempFile.descriptor,
@@ -466,7 +466,7 @@ extension Memory.Map.Test.Unit {
             let secondByte = map[0]
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
 
             #expect(firstByte == Byte(UInt8(ascii: "A")))
             #expect(secondByte == Byte(UInt8(ascii: "B")))
@@ -492,7 +492,7 @@ extension Memory.Map.Test.`Edge Case` {
     #if os(macOS) || os(Linux)
         @Test
         func `empty file throws size error`() throws {
-            let tempFile = try KernelIOTest.createTempFile()
+            let tempFile = try Kernel.File.Test.temporary()
 
             #expect(throws: Memory.Error.self) {
                 _ = try Memory.Map(
@@ -503,7 +503,7 @@ extension Memory.Map.Test.`Edge Case` {
                 )
             }
 
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
         }
 
         @Test
@@ -527,7 +527,7 @@ extension Memory.Map.Test.`Edge Case` {
         func `zero-length bytes range behavior`() throws {
 
             let content = "Test content"
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             #expect(throws: Memory.Error.self) {
                 _ = try Memory.Map(
@@ -538,7 +538,7 @@ extension Memory.Map.Test.`Edge Case` {
                 )
             }
 
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
         }
 
         @Test
@@ -558,7 +558,7 @@ extension Memory.Map.Test.`Edge Case` {
         func `offset at allocation granularity boundary`() throws {
 
             let content = Swift.String(repeating: "X", count: 131072)
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             let offsetBytes: Int = Memory.Allocation.granularity.underlying.magnitude()
             let map = try Memory.Map(
@@ -572,7 +572,7 @@ extension Memory.Map.Test.`Edge Case` {
             let length = map.length
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
 
             #expect(isMapped)
             #expect(length == 4096)
@@ -582,7 +582,7 @@ extension Memory.Map.Test.`Edge Case` {
         func `non-granularity-aligned offset works`() throws {
 
             let content = Swift.String(repeating: "Y", count: 131072)
-            let tempFile = try KernelIOTest.createTempFileWithContent(content)
+            let tempFile = try Kernel.File.Test.temporary(content: content)
 
             let map = try Memory.Map(
                 fileDescriptor: tempFile.descriptor,
@@ -597,7 +597,7 @@ extension Memory.Map.Test.`Edge Case` {
             let byte0 = map[0]
 
             map.unmap()
-            KernelIOTest.cleanupTempFile(tempFile)
+            Kernel.File.Test.delete(tempFile)
 
             #expect(isMapped)
             #expect(length == 4096)

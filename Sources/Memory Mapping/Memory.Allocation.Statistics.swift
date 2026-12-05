@@ -1,5 +1,5 @@
 #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-    internal import Darwin_Memory_Standard
+    internal import Apple_Darwin_Memory
 #elseif os(Linux)
     internal import Cardinal
     internal import Linux_Kernel_Memory_Standard

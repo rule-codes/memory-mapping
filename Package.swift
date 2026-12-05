@@ -41,7 +41,7 @@ let package = Package(
                     package: "memory"
                 ),
                 .product(
-                    name: "Darwin Memory Standard",
+                    name: "Apple Darwin Memory",
                     package: "apple-darwin",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS])
                 ),

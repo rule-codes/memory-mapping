@@ -217,8 +217,8 @@ extension Memory.Map {
 
             return Self(
                 region: region,
-                offsetDelta: Memory.Address.Count(UInt(delta.underlying)),
-                userLength: Memory.Address.Count(UInt(userLen.underlying)),
+                offset: Memory.Address.Count(UInt(delta.underlying)),
+                length: Memory.Address.Count(UInt(userLen.underlying)),
                 access: access,
                 sharing: sharing,
                 safety: effectiveSafety,
@@ -253,11 +253,7 @@ extension Memory.Map {
 
             let region: Memory.Map.Region
             do throws(Self.Error) {
-                region = try Self.Anonymous.map(
-                    length: mappingLenCount,
-                    protection: access.kernelProtection,
-                    shared: sharing == .shared
-                )
+                region = try Self.Anonymous.map(length: mappingLenCount, protection: access.kernelProtection, sharing: sharing == .shared ? .shared : .private)
             } catch {
                 throw Memory.Error(from: error)
             }
@@ -312,8 +308,8 @@ extension Memory.Map {
 
             return Self(
                 region: region,
-                offsetDelta: .zero,
-                userLength: Memory.Address.Count(UInt(length.underlying)),
+                offset: .zero,
+                length: Memory.Address.Count(UInt(length.underlying)),
                 access: access,
                 sharing: sharing,
                 safety: .unchecked,
@@ -365,8 +361,8 @@ extension Memory.Map {
 
             self.init(
                 region: region,
-                offsetDelta: .zero,
-                userLength: Memory.Address.Count(UInt(length.underlying)),
+                offset: .zero,
+                length: Memory.Address.Count(UInt(length.underlying)),
                 access: access,
                 sharing: sharing,
                 safety: .unchecked,
