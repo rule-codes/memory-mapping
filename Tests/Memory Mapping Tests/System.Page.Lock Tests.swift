@@ -32,7 +32,7 @@ extension Memory.Map.Page.Lock.Test.Unit {
         func `lock and unlock by address`() throws {
             let map = try Memory.Map(anonymousLength: 4096, access: [.read, .write])
 
-            guard let base = map.baseAddress else {
+            guard let base = unsafe map.baseAddress else {
                 map.unmap()
                 Issue.record("Map has no base address")
                 return
@@ -41,8 +41,8 @@ extension Memory.Map.Page.Lock.Test.Unit {
             let length = map.length
 
             do throws(Memory.Error) {
-                try Memory.Map.Page.Lock.lock(address: base, size: length)
-                try Memory.Map.Page.Lock.unlock(address: base, size: length)
+                try unsafe Memory.Map.Page.Lock.lock(address: base, size: length)
+                try unsafe Memory.Map.Page.Lock.unlock(address: base, size: length)
             } catch {
 
             }
@@ -63,7 +63,7 @@ extension Memory.Map.Page.Lock.Test.Unit {
         func `lock and unlock memory map (Windows)`() throws {
             let map = try Memory.Map.anonymous(length: 4096, access: [.read, .write])
 
-            guard let base = map.baseAddress else {
+            guard let base = unsafe map.baseAddress else {
                 map.unmap()
                 Issue.record("Map has no base address")
                 return
@@ -72,8 +72,8 @@ extension Memory.Map.Page.Lock.Test.Unit {
             let length = map.length
 
             do throws(Memory.Error) {
-                try Memory.Map.Page.Lock.lock(address: base, size: length)
-                try Memory.Map.Page.Lock.unlock(address: base, size: length)
+                try unsafe Memory.Map.Page.Lock.lock(address: base, size: length)
+                try unsafe Memory.Map.Page.Lock.unlock(address: base, size: length)
             } catch {
 
             }
@@ -85,7 +85,7 @@ extension Memory.Map.Page.Lock.Test.Unit {
         func `lock and unlock by address (Windows)`() throws {
             let map = try Memory.Map.anonymous(length: 4096, access: [.read, .write])
 
-            guard let base = map.baseAddress else {
+            guard let base = unsafe map.baseAddress else {
                 map.unmap()
                 Issue.record("Map has no base address")
                 return
@@ -94,8 +94,8 @@ extension Memory.Map.Page.Lock.Test.Unit {
             let length = map.length
 
             do throws(Memory.Error) {
-                try Memory.Map.Page.Lock.lock(address: base, size: length)
-                try Memory.Map.Page.Lock.unlock(address: base, size: length)
+                try unsafe Memory.Map.Page.Lock.lock(address: base, size: length)
+                try unsafe Memory.Map.Page.Lock.unlock(address: base, size: length)
             } catch {
 
             }

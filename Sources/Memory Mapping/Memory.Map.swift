@@ -451,7 +451,7 @@ extension Memory.Map {
             }
             return Byte(
                 unsafe base.load(
-                    fromByteOffset: Int(bitPattern: index.underlying.rawValue),
+                    fromByteOffset: Int(bitPattern: index.underlying),
                     as: UInt8.self
                 )
             )
@@ -459,12 +459,12 @@ extension Memory.Map {
         nonmutating set {
             precondition(access.allows.write, "Mapping does not allow writes")
             precondition(index < endIndex, "Index out of bounds")
-            guard let base = unsafe mutableBaseAddress else {
+            guard let base = unsafe _mutableBaseAddress else {
                 preconditionFailure("Mapping is not valid")
             }
             unsafe base.storeBytes(
                 of: newValue.underlying,
-                toByteOffset: Int(bitPattern: index.underlying.rawValue),
+                toByteOffset: Int(bitPattern: index.underlying),
                 as: UInt8.self
             )
         }
@@ -478,7 +478,7 @@ extension Memory.Map {
         }
         let buffer = unsafe UnsafeRawBufferPointer(
             start: base,
-            count: Int(bitPattern: _length.underlying.rawValue)
+            count: Int(bitPattern: _length.underlying)
         )
         return try unsafe body(buffer)
     }
@@ -487,12 +487,12 @@ extension Memory.Map {
         _ body: (UnsafeMutableRawBufferPointer) throws(E) -> T
     ) throws(E) -> T {
         precondition(access.allows.write, "Mapping does not allow writes")
-        guard let base = unsafe mutableBaseAddress else {
+        guard let base = unsafe _mutableBaseAddress else {
             preconditionFailure("Mapping is not valid")
         }
         let buffer = unsafe UnsafeMutableRawBufferPointer(
             start: base,
-            count: Int(bitPattern: _length.underlying.rawValue)
+            count: Int(bitPattern: _length.underlying)
         )
         return try unsafe body(buffer)
     }
@@ -522,7 +522,9 @@ extension Memory.Map {
 
 extension Memory.Map {
 
-    public func sync(async: Bool = false) throws(Memory.Error) {
+    /// Writes the mapping's changed pages to its file: `.awaited` returns once they are written, `.scheduled`
+    /// once the write is started. Windows has only the first.
+    public func sync(completion: Completion = .awaited) throws(Memory.Error) {
         guard let base = mappingBaseAddress else {
             throw .unmapped
         }
@@ -531,12 +533,21 @@ extension Memory.Map {
             #if os(Windows)
                 try unsafe Self.sync(addr: base, length: mappingLength)
             #else
-                let flags: Memory.Map.Sync.Options = async ? .async : .sync
+                let flags: Memory.Map.Sync.Options =
+                    switch completion {
+                    case .awaited: .sync
+                    case .scheduled: .async
+                    }
                 try Self.sync(addr: base, length: mappingLength, flags: flags)
             #endif
         } catch {
             throw Memory.Error(from: error)
         }
+    }
+
+    @available(*, deprecated, message: "rewrite: sync(completion: $0 ? .scheduled : .awaited)")
+    public func sync(async: Bool) throws(Memory.Error) {
+        try sync(completion: async ? .scheduled : .awaited)
     }
 
     public func advise(_ advice: Memory.Map.Advice) {
@@ -551,20 +562,29 @@ extension Memory.Map {
 
     var mappingLength: Memory.Address.Count { _region?.length ?? .zero }
 
+    /// The first byte the caller asked for, which can lie past the page-aligned start of the mapping.
+    @unsafe
     public var baseAddress: UnsafeRawPointer? {
         guard let base = mappingBaseAddress else { return nil }
-        return unsafe base.pointer.advanced(by: Int(bitPattern: _offset.underlying.rawValue))
+        // SAFETY: mmap returns a raw pointer (FFI); the offset is the distance from the aligned start to the
+        // requested start, which lies inside the mapping.
+        return unsafe base.pointer.advanced(by: Int(bitPattern: _offset.underlying))
     }
 
-    public var mutableBaseAddress: UnsafeMutableRawPointer? {
+    @available(*, deprecated, message: "use withUnsafeMutableBytes(_:)")
+    @unsafe
+    public var mutableBaseAddress: UnsafeMutableRawPointer? { unsafe _mutableBaseAddress }
+
+    @unsafe
+    var _mutableBaseAddress: UnsafeMutableRawPointer? {
         guard access.allows.write, let base = mappingBaseAddress else { return nil }
-        return unsafe UnsafeMutableRawPointer(base).advanced(
-            by: Int(bitPattern: _offset.underlying.rawValue)
-        )
+        // SAFETY: mmap returns a raw pointer (FFI); the offset is the distance from the aligned start to the
+        // requested start, which lies inside the mapping.
+        return unsafe UnsafeMutableRawPointer(base).advanced(by: Int(bitPattern: _offset.underlying))
     }
 
     public var endIndex: Index {
-        Index(Ordinal(_length.underlying.rawValue))
+        Index(Ordinal(_length.underlying))
     }
 
     public var isMapped: Bool { _region != nil }

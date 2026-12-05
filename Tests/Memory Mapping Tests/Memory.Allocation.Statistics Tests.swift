@@ -24,7 +24,7 @@ extension Memory.Test.Unit {
         let delta = Memory.Allocation.Statistics.delta(from: baseline, to: current)
         #expect(delta.allocations == 5)
         #expect(delta.deallocations == 3)
-        #expect(delta.bytesAllocated == 64)
+        #expect(delta.bytes.allocated == 64)
         #expect(delta.availability == .available)
         #expect(delta.scope == .thread)
         #expect(delta.instrumentation == .interposed)
@@ -40,7 +40,7 @@ extension Memory.Test.Performance {
             }
             #expect(storage.count == 1_048_576)
             #expect(snapshot.availability == .available)
-            #expect(snapshot.bytesAllocated > 0)
+            #expect(snapshot.bytes.allocated > 0)
             #expect(statistics.availability == .available)
 
             #if os(Linux)

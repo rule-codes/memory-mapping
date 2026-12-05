@@ -55,27 +55,9 @@ extension Memory.Allocation.Peak.Tracker {
 extension Memory.Allocation.Peak.Tracker {
 
     public var peak: Peak { Peak(self) }
-}
 
-extension Memory.Allocation.Peak.Tracker {
-
-    public struct Peak: Sendable {
-        private let tracker: Memory.Allocation.Peak.Tracker
-
-        internal init(_ tracker: Memory.Allocation.Peak.Tracker) {
-            self.tracker = tracker
-        }
-    }
-}
-
-extension Memory.Allocation.Peak.Tracker.Peak {
-
-    public var bytes: Int {
-        tracker.state.withLock { $0.peakBytes }
-    }
-
-    public var allocations: Int {
-        tracker.state.withLock { $0.peakAllocations }
+    internal var highest: (bytes: Int, allocations: Int) {
+        state.withLock { ($0.peakBytes, $0.peakAllocations) }
     }
 }
 

@@ -23,7 +23,7 @@ extension Memory.Map.Test.Unit {
 
             let isMapped = map.isMapped
             let length = map.length
-            let hasBase = map.baseAddress != nil
+            let hasBase = unsafe map.baseAddress != nil
 
             map.unmap()
 
@@ -65,7 +65,7 @@ extension Memory.Map.Test.Unit {
             let map = try Memory.Map(anonymousLength: 4096, access: .read)
 
             let access = map.access
-            let noMutableBase = map.mutableBaseAddress == nil
+            let noMutableBase = unsafe map._mutableBaseAddress == nil
 
             map.unmap()
 
@@ -176,8 +176,8 @@ extension Memory.Map.Test.Unit {
             map[1] = Byte(bitPattern: 2)
             map[2] = Byte(bitPattern: 3)
 
-            let sum = map.withUnsafeBytes { buffer -> Int in
-                Int(buffer[0]) + Int(buffer[1]) + Int(buffer[2])
+            let sum = unsafe map.withUnsafeBytes { buffer -> Int in
+                unsafe Int(buffer[0]) + Int(buffer[1]) + Int(buffer[2])
             }
 
             map.unmap()
@@ -189,10 +189,10 @@ extension Memory.Map.Test.Unit {
         func `withUnsafeMutableBytes provides write access`() throws {
             let map = try Memory.Map(anonymousLength: 4096, access: [.read, .write])
 
-            map.withUnsafeMutableBytes { buffer in
-                buffer[0] = 10
-                buffer[1] = 20
-                buffer[2] = 30
+            unsafe map.withUnsafeMutableBytes { buffer in
+                unsafe buffer[0] = 10
+                unsafe buffer[1] = 20
+                unsafe buffer[2] = 30
             }
 
             let byte0 = map[0]
@@ -224,8 +224,8 @@ extension Memory.Map.Test.Unit {
             let isMapped = map.isMapped
             let length = map.length
 
-            let bytes = map.withUnsafeBytes { buffer -> [UInt8] in
-                Array(buffer)
+            let bytes = unsafe map.withUnsafeBytes { buffer -> [UInt8] in
+                unsafe Array(buffer)
             }
             let readContent = Swift.String(decoding: bytes, as: UTF8.self)
 
@@ -396,8 +396,8 @@ extension Memory.Map.Test.Unit {
 
             map[0] = Byte(bitPattern: 65)
 
-            try map.sync(async: false)
-            try map.sync(async: true)
+            try map.sync(completion: .awaited)
+            try map.sync(completion: .scheduled)
 
             map.unmap()
             KernelIOTest.cleanupTempFile(tempFile)
@@ -546,7 +546,7 @@ extension Memory.Map.Test.`Edge Case` {
             let map = try Memory.Map(anonymousLength: 100, access: [.read, .write])
 
             let length = map.length
-            let hasBase = map.baseAddress != nil
+            let hasBase = unsafe map.baseAddress != nil
 
             map.unmap()
 
@@ -652,7 +652,7 @@ extension Memory.Map.Test.`Edge Case` {
             let map = try Memory.Map.anonymous(length: 100, access: [.read, .write])
 
             let length = map.length
-            let hasBase = map.baseAddress != nil
+            let hasBase = unsafe map.baseAddress != nil
 
             map.unmap()
 
@@ -700,9 +700,9 @@ extension Memory.Map.Test.Performance {
         func `Sequential write throughput`() throws {
             let map = try Memory.Map(anonymousLength: 65536, access: [.read, .write])
 
-            map.withUnsafeMutableBytes { buffer in
+            unsafe map.withUnsafeMutableBytes { buffer in
                 (0..<buffer.count).forEach { i in
-                    buffer[i] = UInt8(truncatingIfNeeded: i)
+                    unsafe buffer[i] = UInt8(truncatingIfNeeded: i)
                 }
             }
 

@@ -1,3 +1,4 @@
+public import Cardinal
 import Synchronization
 
 extension Memory.Allocation {
@@ -68,82 +69,16 @@ extension Memory.Allocation.Profiler {
 
 extension Memory.Allocation.Profiler {
 
-    public struct Bytes: Sendable {
-        private let profiler: Memory.Allocation.Profiler
-
-        internal init(_ profiler: Memory.Allocation.Profiler) {
-            self.profiler = profiler
-        }
-    }
-}
-
-extension Memory.Allocation.Profiler.Bytes {
-
-    public var mean: Double {
-        profiler.measurements.withLock { m in
-            guard !m.isEmpty else { return 0 }
-            let total = m.reduce(0) { $0 + $1.bytes.allocated }
-            return Double(total) / Double(m.count)
-        }
-    }
-
-    public var median: Int {
-        percentile(50)
-    }
-
-    public func percentile(_ p: Int) -> Int {
-        profiler.measurements.withLock { m in
-            guard !m.isEmpty else { return 0 }
-
-            let sorted = m.map(\.bytes.allocated).sorted()
-            let index = Int(Double(sorted.count) * Double(p) / 100.0)
-            return sorted[min(index, sorted.count - 1)]
-        }
-    }
-}
-
-extension Memory.Allocation.Profiler {
-
-    public struct Allocations: Sendable {
-        private let profiler: Memory.Allocation.Profiler
-
-        internal init(_ profiler: Memory.Allocation.Profiler) {
-            self.profiler = profiler
-        }
-    }
-}
-
-extension Memory.Allocation.Profiler.Allocations {
-
-    public var mean: Double {
-        profiler.measurements.withLock { m in
-            guard !m.isEmpty else { return 0 }
-            let total = m.reduce(0) { $0 + $1.allocations }
-            return Double(total) / Double(m.count)
-        }
-    }
-
-    public var median: Int {
-        percentile(50)
-    }
-
-    public func percentile(_ p: Int) -> Int {
-        profiler.measurements.withLock { m in
-            guard !m.isEmpty else { return 0 }
-
-            let sorted = m.map(\.allocations).sorted()
-            let index = Int(Double(sorted.count) * Double(p) / 100.0)
-            return sorted[min(index, sorted.count - 1)]
-        }
-    }
-}
-
-extension Memory.Allocation.Profiler {
-
-    public func histogram(buckets: Int = 10) -> Memory.Allocation.Histogram {
+    public func histogram(buckets: Cardinal = 10) -> Memory.Allocation.Histogram {
         measurements.withLock { m in
             let bytes = m.map(\.bytes.allocated)
             return Memory.Allocation.Histogram(values: bytes, buckets: buckets)
         }
+    }
+
+    @available(*, deprecated, message: "rewrite: histogram(buckets: Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
+    public func histogram(buckets: Int) -> Memory.Allocation.Histogram {
+        histogram(buckets: Cardinal(UInt(clamping: buckets)))
     }
 }

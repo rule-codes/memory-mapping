@@ -9,8 +9,8 @@ Use this package when you need to map a file or anonymous memory into the proces
 - Unless a safety is given, a file mapping takes an advisory file lock over the mapped range: shared for a read-only mapping and exclusive for a writable one. The lock is taken on a duplicate of the descriptor and released when the mapping is unmapped. If the lock can't be taken, the mapping is undone and the call fails. On Windows the lock is never taken. Anonymous mappings, and the Linux initializer that takes a raw `mmapOffset`, are unchecked.
 - `Memory.Map.Range.whole` maps the file's size at the time of the call, and an empty file fails. A zero-length byte range fails.
 - An offset need not be aligned. The mapping starts at the offset rounded down to the allocation granularity, but `baseAddress`, indices and `length` all refer to the requested range. The mapped length is rounded up to whole pages, and the bytes beyond `length` can't be reached through the map.
-- Reading past `length`, or writing through a mapping without write access, traps. `mutableBaseAddress` is nil for a mapping without write access.
-- `Memory.Map.protect(_:)` and `Memory.Map.sync(async:)` act on the whole mapped pages. With `async` true, `sync` schedules the write-back and returns without waiting for it.
+- Reading past `length`, or writing through a mapping without write access, traps. `withUnsafeMutableBytes(_:)` traps for a mapping without write access.
+- `Memory.Map.protect(_:)` and `Memory.Map.sync(completion:)` act on the whole mapped pages. With `.scheduled`, `sync` schedules the write-back and returns without waiting for it; with `.awaited`, the default, it returns once the pages are written.
 - `Memory.Map.remap(fileDescriptor:range:)` unmaps first and then maps the new range with the same access, sharing and safety. If the new mapping fails, the old one is already gone.
 - Advice on an unmapped mapping does nothing. On Windows advice has no effect.
 - `Memory.Shared.Mode.Create.exclusive` fails if the name already exists. New shared memory is readable and writable by its owner only, unless other permissions are given.
