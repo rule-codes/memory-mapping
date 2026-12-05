@@ -15,7 +15,14 @@ let package = Package(
         .library(
             name: "Memory Mapping",
             targets: ["Memory Mapping"]
-        )
+        ),
+        .library(
+            name: "Memory Mapping Benchmark",
+            targets: ["Memory Mapping Benchmark"]
+        ),
+    ],
+    traits: [
+        .trait(name: "Benchmark", description: "Memory Mapping Benchmark: a benchmark probe of allocation calls, over Benchmark")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
@@ -29,6 +36,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared"]),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/benchmark", branch: "main"),
     ],
     targets: [
         .target(
@@ -50,6 +58,22 @@ let package = Package(
                     package: "linux-kernel",
                     condition: .when(platforms: [.linux])
                 ),
+                .product(name: "Cardinal", package: "cardinal"),
+            ]
+        ),
+        .target(
+            name: "Memory Mapping Benchmark",
+            dependencies: [
+                .target(name: "Memory Mapping"),
+                .product(name: "Benchmark", package: "benchmark"),
+            ]
+        ),
+        .testTarget(
+            name: "Memory Mapping Benchmark Tests",
+            dependencies: [
+                .target(name: "Memory Mapping Benchmark"),
+                .target(name: "Memory Mapping"),
+                .product(name: "Benchmark", package: "benchmark"),
                 .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
