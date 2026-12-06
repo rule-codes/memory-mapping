@@ -15,7 +15,7 @@ extension Memory.Allocation {
             let bucketTotal = Swift.min(Int(clamping: bucketCount), span)
             let bucketSize = span / bucketTotal
             var result: [Bucket] = []
-            (0..<bucketTotal).forEach { i in
+            for i in (0..<bucketTotal) {
                 let lo = min + i * bucketSize
                 let hi = (i == bucketTotal - 1) ? max + 1 : lo + bucketSize
                 let count = sorted.filter { $0 >= lo && $0 < hi }.count
