@@ -46,9 +46,9 @@ public import Kernel
                 baseAddress = try Self.map(
                     length: mappingLenCount,
                     protection: access.kernelProtection,
-                    flags: sharing.kernelOptions,
                     descriptor: fileDescriptor,
-                    offset: alignedOffset
+                    offset: alignedOffset,
+                    flags: sharing.kernelOptions
                 )
             } catch {
                 throw Memory.Error(from: error)

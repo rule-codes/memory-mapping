@@ -16,8 +16,8 @@ public import Kernel
                     fd = try unsafe Self.open(
                         name: namePtr,
                         access: mode.access,
-                        options: mode.options,
-                        permissions: mode.permissions
+                        permissions: mode.permissions,
+                        options: mode.options
                     )
                 } catch {
                     openError = error
