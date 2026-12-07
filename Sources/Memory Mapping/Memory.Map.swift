@@ -349,9 +349,9 @@ extension Memory.Map {
                 baseAddress = try Self.map(
                     length: mappingLenCount,
                     protection: access.kernelProtection,
-                    flags: sharing.kernelOptions,
                     descriptor: fileDescriptor,
-                    offset: mmapOffset
+                    offset: mmapOffset,
+                    flags: sharing.kernelOptions
                 )
             } catch {
                 throw Memory.Error(from: error)
