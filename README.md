@@ -1,6 +1,6 @@
 # memory-mapping
 
-Use this package when you need to map a file or anonymous memory into the process, share named memory between processes, pin pages in RAM, or count the heap allocations a piece of code makes. Start from `Memory.Map` for mappings, `Memory.Shared.open(name:mode:)` for named shared memory, `Memory.Map.Page.Lock` to lock pages, and `Memory.Allocation.Tracker`, `Memory.Allocation.Leak.Detector`, `Memory.Allocation.Peak.Tracker` or `Memory.Allocation.Profiler` to measure allocations. The `Memory.Map` value itself and its access, sharing and safety options come from swift-memory, which only describes a mapping and makes no system calls. To hand out addresses from memory you already own, use swift-memory-allocation.
+Use this package when you need to map a file or anonymous memory into the process, share named memory between processes, pin pages in RAM, or count the heap allocations a piece of code makes. Start from `Memory.Map` for mappings, `Memory.Shared.open(name:mode:)` for named shared memory, `Memory.Map.Page.Lock` to lock pages, and `Memory.Allocation.Tracker`, `Memory.Allocation.Leak.Detector`, `Memory.Allocation.Peak.Tracker` or `Memory.Allocation.Profiler` to measure allocations. The `Memory.Map` value itself and its access, sharing and safety options come from memory, which only describes a mapping and makes no system calls. To hand out addresses from memory you already own, use swift-memory-allocation.
 
 ## Laws
 
