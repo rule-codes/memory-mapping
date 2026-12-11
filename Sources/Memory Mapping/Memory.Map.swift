@@ -466,6 +466,8 @@ extension Memory.Map {
         }
     }
 
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: the buffer is the point of the declaration; it exposes the mapped bytes for the span of the closure.
     public func withUnsafeBytes<T, E: Swift.Error>(
         _ body: (UnsafeRawBufferPointer) throws(E) -> T
     ) throws(E) -> T {
@@ -479,6 +481,8 @@ extension Memory.Map {
         return try unsafe body(buffer)
     }
 
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: the buffer is the point of the declaration; it exposes the mapped bytes for the span of the closure.
     public func withUnsafeMutableBytes<T, E: Swift.Error>(
         _ body: (UnsafeMutableRawBufferPointer) throws(E) -> T
     ) throws(E) -> T {
@@ -518,8 +522,6 @@ extension Memory.Map {
 
 extension Memory.Map {
 
-    /// Writes the mapping's changed pages to its file: `.awaited` returns once they are written, `.scheduled`
-    /// once the write is started. Windows has only the first.
     public func sync(completion: Completion = .awaited) throws(Memory.Error) {
         guard let base = mappingBaseAddress else {
             throw .unmapped
@@ -558,18 +560,15 @@ extension Memory.Map {
 
     var mappingLength: Memory.Address.Count { _region?.length ?? .zero }
 
-    /// The first byte the caller asked for, which can lie past the page-aligned start of the mapping.
     @unsafe
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: the raw base address of the mapping is the point of the declaration, for the system calls and tests that need it.
     public var baseAddress: UnsafeRawPointer? {
         guard let base = mappingBaseAddress else { return nil }
         // SAFETY: mmap returns a raw pointer (FFI); the offset is the distance from the aligned start to the
         // requested start, which lies inside the mapping.
         return unsafe base.pointer.advanced(by: Int(bitPattern: _offset.underlying))
     }
-
-    @available(*, deprecated, message: "use withUnsafeMutableBytes(_:)")
-    @unsafe
-    public var mutableBaseAddress: UnsafeMutableRawPointer? { unsafe _mutableBaseAddress }
 
     @unsafe
     var _mutableBaseAddress: UnsafeMutableRawPointer? {

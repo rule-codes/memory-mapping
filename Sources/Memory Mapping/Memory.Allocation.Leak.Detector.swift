@@ -15,7 +15,6 @@ extension Memory.Allocation.Leak.Detector {
         net.allocations > 0
     }
 
-    /// Throws `Memory.Allocation.Leak.Error.detected` when more allocations are live than at the baseline.
     public func check(
         file: StaticString = #file,
         line: UInt = #line

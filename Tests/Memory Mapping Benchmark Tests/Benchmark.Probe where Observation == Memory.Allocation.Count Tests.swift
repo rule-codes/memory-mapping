@@ -21,7 +21,6 @@
     }
 
     extension `Benchmark.Probe+Allocations Tests` {
-        /// The allocation calls of each measurement of `operation` under `plan`.
         static func calls(
             _ plan: Benchmark.Plan,
             _ operation: @escaping @Sendable (inout Cardinal) -> Void
@@ -37,7 +36,6 @@
     }
 
     extension `Benchmark.Probe+Allocations Tests`.Test.Unit {
-        /// The harness itself may allocate in a debug build, the same for both workloads, so the test compares them.
         @Test
         func `each measurement counts the allocation calls of its batch`() throws {
             let plan = try Benchmark.Plan(warmup: 1, measurements: 3, batch: 4)

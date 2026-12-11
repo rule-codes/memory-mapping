@@ -63,10 +63,6 @@ extension Memory.Allocation.Peak.Tracker {
 
 extension Memory.Allocation.Peak.Tracker {
 
-    /// Runs `operation` with a fresh tracker and reports the highest sample.
-    ///
-    /// The tracker samples once after `operation` returns, so the peak is never below the final delta;
-    /// call ``sample()`` inside `operation` to capture higher intermediate values.
     public static func track<T, E: Swift.Error>(
         _ operation: (Memory.Allocation.Peak.Tracker) throws(E) -> T
     ) throws(E) -> (result: T, peak: Memory.Allocation.Statistics) {
@@ -84,10 +80,6 @@ extension Memory.Allocation.Peak.Tracker {
         )
     }
 
-    /// Runs `operation` with a fresh tracker and reports the highest sample.
-    ///
-    /// The tracker samples once after `operation` returns, so the peak is never below the final delta;
-    /// call ``sample()`` inside `operation` to capture higher intermediate values.
     public static func track<T, E: Swift.Error>(
         _ operation: (Memory.Allocation.Peak.Tracker) async throws(E) -> T
     ) async throws(E) -> (result: T, peak: Memory.Allocation.Statistics) {
