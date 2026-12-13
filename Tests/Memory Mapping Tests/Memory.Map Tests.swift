@@ -738,7 +738,7 @@ extension Memory.Map.Test.Integration {
     #if os(Windows)
         @Test
         func `coordinated file mapping holds its exclusive lock until unmap (Windows)`() throws {
-            let path = try Path(validating: Kernel.Temporary.filePath(prefix: "memory-map-lock"))
+            let path = try Path(validating: Kernel.Temporary.path(prefix: "memory-map-lock"))
             let owner = try Kernel.File.Open.open(
                 path: path,
                 mode: .readWrite,
