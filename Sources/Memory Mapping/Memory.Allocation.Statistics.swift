@@ -35,11 +35,6 @@ extension Memory.Allocation {
 }
 
 extension Memory.Allocation.Statistics {
-    @available(*, deprecated, renamed: "bytes.allocated")
-    public var bytesAllocated: Int { allocatedBytes }
-}
-
-extension Memory.Allocation.Statistics {
     public var bytes: Bytes { Bytes(self) }
     public var net: Net { Net(self) }
 }

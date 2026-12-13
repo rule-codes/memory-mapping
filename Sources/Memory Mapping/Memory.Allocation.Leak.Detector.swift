@@ -33,17 +33,6 @@ extension Memory.Allocation.Leak.Detector {
 
 extension Memory.Allocation.Leak.Detector {
 
-    @available(*, deprecated, renamed: "check(file:line:)")
-    public func assertNone(
-        file: StaticString = #file,
-        line: UInt = #line
-    ) throws(Memory.Allocation.Leak.Error) {
-        try check(file: file, line: line)
-    }
-}
-
-extension Memory.Allocation.Leak.Detector {
-
     public var net: Net { Net(self) }
 }
 

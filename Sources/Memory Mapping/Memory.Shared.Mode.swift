@@ -24,19 +24,6 @@ extension Memory.Shared {
 
 extension Memory.Shared.Mode {
 
-    @available(*, deprecated, message: "rewrite: Mode.init(access: $0, permissions: $2, options: $1)")
-    @_disfavoredOverload
-    public init(
-        access: Memory.Shared.Access,
-        options: Memory.Shared.Options,
-        permissions: Kernel.File.Permissions
-    ) {
-        self.init(access: access, permissions: permissions, options: options)
-    }
-}
-
-extension Memory.Shared.Mode {
-
     public static let read = Self(access: .read)
 
     public static var create: Create.Type { Create.self }

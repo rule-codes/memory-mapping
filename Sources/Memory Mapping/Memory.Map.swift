@@ -543,11 +543,6 @@ extension Memory.Map {
         }
     }
 
-    @available(*, deprecated, message: "rewrite: sync(completion: $0 ? .scheduled : .awaited)")
-    public func sync(async: Bool) throws(Memory.Error) {
-        try sync(completion: async ? .scheduled : .awaited)
-    }
-
     public func advise(_ advice: Memory.Map.Advice) {
         guard let base = mappingBaseAddress else { return }
         Self.advise(addr: base, length: mappingLength, advice: advice)

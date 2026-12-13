@@ -25,12 +25,3 @@ extension Memory.Allocation {
         }
     }
 }
-
-extension Memory.Allocation.Histogram {
-
-    @available(*, deprecated, message: "rewrite: Histogram.init(values: $0, buckets: Cardinal(UInt(clamping: $1)))")
-    @_disfavoredOverload
-    public init(values: [Int], buckets bucketCount: Int) {
-        self.init(values: values, buckets: Cardinal(UInt(clamping: bucketCount)))
-    }
-}

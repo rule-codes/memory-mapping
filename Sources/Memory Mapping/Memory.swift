@@ -5,7 +5,4 @@ public import Memory_Allocation
 extension Memory {
 
     public static var allocation: Allocation.Type { Allocation.self }
-
-    @available(*, deprecated, renamed: "Memory.Map.Advice")
-    public typealias Advice = Memory.Map.Advice
 }
