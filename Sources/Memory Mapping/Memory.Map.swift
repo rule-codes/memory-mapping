@@ -5,7 +5,7 @@ public import Kernel
     extension Memory.Map {
 
         public init(
-            fileDescriptor: borrowing Kernel.Descriptor,
+            fileDescriptor: borrowing POSIX.Kernel.Descriptor,
             range: Range,
             access: Access = .read,
             sharing: Sharing = .shared,
@@ -15,15 +15,15 @@ public import Kernel
 
             let effectiveSafety = safety ?? (access.allows.write ? .default.write : .default.read)
 
-            let userLen: Kernel.File.Size
+            let userLen: POSIX.Kernel.File.Size
             switch range {
             case .bytes(_, let length):
                 userLen = length
 
             case .whole:
-                let fileStats: Kernel.File.Stats
-                do throws(Kernel.File.Stats.Error) {
-                    fileStats = try Kernel.File.Stats.get(descriptor: fileDescriptor)
+                let fileStats: POSIX.Kernel.File.Stats
+                do throws(POSIX.Kernel.File.Stats.Error) {
+                    fileStats = try POSIX.Kernel.File.Stats.get(descriptor: fileDescriptor)
                 } catch {
                     throw .stat(error)
                 }
@@ -35,7 +35,7 @@ public import Kernel
 
             let requestedOffset = range.offset
             let alignedOffset = Memory.Allocation.align.down(requestedOffset)
-            let delta = Kernel.File.Size(requestedOffset - alignedOffset)
+            let delta = POSIX.Kernel.File.Size(requestedOffset - alignedOffset)
             let totalLength = userLen + delta
             let mappingLen = try Memory.Map.Page.align.up(totalLength)
 
@@ -63,7 +63,7 @@ public import Kernel
                     alignedOffset: alignedOffset,
                     mappingLength: mappingLen
                 )
-                do throws(Kernel.Lock.Error) {
+                do throws(POSIX.Kernel.Lock.Error) {
                     lockToken = try Memory.Lock.Token.acquire(
                         descriptor: fileDescriptor,
                         range: lockRange,
@@ -96,7 +96,7 @@ public import Kernel
         }
 
         public static func open(
-            fileDescriptor: borrowing Kernel.Descriptor,
+            fileDescriptor: borrowing POSIX.Kernel.Descriptor,
             range: Range,
             access: Access = .read,
             sharing: Sharing = .shared,
@@ -117,15 +117,15 @@ extension Memory.Map {
 
     static func computeLockRange(
         scope: Safety.Scope,
-        alignedOffset: Kernel.File.Offset,
-        mappingLength: Kernel.File.Size
-    ) -> Kernel.Lock.Range {
+        alignedOffset: POSIX.Kernel.File.Offset,
+        mappingLength: POSIX.Kernel.File.Size
+    ) -> POSIX.Kernel.Lock.Range {
         switch scope {
         case .file:
             return .file
 
         case .mapped:
-            return Kernel.Lock.Range(
+            return POSIX.Kernel.Lock.Range(
                 forMappingAt: alignedOffset,
                 length: mappingLength,
                 granularity: Memory.Allocation.system
@@ -137,7 +137,7 @@ extension Memory.Map {
 #if os(Windows)
     extension Memory.Map {
         public static func open(
-            fileHandle: borrowing Kernel.Descriptor,
+            fileHandle: borrowing Windows.Kernel.Descriptor,
             range: Range,
             access: Access = .read,
             sharing: Sharing = .shared,
@@ -147,15 +147,15 @@ extension Memory.Map {
 
             let effectiveSafety = safety ?? (access.allows.write ? .default.write : .default.read)
 
-            let userLen: Kernel.File.Size
+            let userLen: Windows.Kernel.File.Size
             switch range {
             case .bytes(_, let length):
                 userLen = length
 
             case .whole:
-                let fileStats: Kernel.File.Stats
-                do throws(Kernel.File.Stats.Error) {
-                    fileStats = try Kernel.File.Stats.get(descriptor: fileHandle)
+                let fileStats: Windows.Kernel.File.Stats
+                do throws(Windows.Kernel.File.Stats.Error) {
+                    fileStats = try Windows.Kernel.File.Stats.get(descriptor: fileHandle)
                 } catch {
                     throw .stat(error)
                 }
@@ -167,7 +167,7 @@ extension Memory.Map {
 
             let requestedOffset = range.offset
             let alignedOffset = Memory.Allocation.align.down(requestedOffset)
-            let delta = Kernel.File.Size(requestedOffset - alignedOffset)
+            let delta = Windows.Kernel.File.Size(requestedOffset - alignedOffset)
             let totalLength = userLen + delta
             let mappingLen = try Memory.Map.Page.align.up(totalLength)
 
@@ -195,7 +195,7 @@ extension Memory.Map {
                     alignedOffset: alignedOffset,
                     mappingLength: mappingLen
                 )
-                do throws(Kernel.Lock.Error) {
+                do throws(Windows.Kernel.Lock.Error) {
                     lockToken = try Memory.Lock.Token.acquire(
                         descriptor: fileHandle,
                         range: lockRange,
@@ -242,7 +242,7 @@ extension Memory.Map {
     extension Memory.Map {
 
         public init(
-            anonymousLength length: Kernel.File.Size,
+            anonymousLength length: POSIX.Kernel.File.Size,
             access: Access = [.read, .write],
             sharing: Sharing = .private
         ) throws(Memory.Error) {
@@ -275,7 +275,7 @@ extension Memory.Map {
         }
 
         public static func anonymous(
-            length: Kernel.File.Size,
+            length: POSIX.Kernel.File.Size,
             access: Access = [.read, .write],
             sharing: Sharing = .private
         ) throws(Memory.Error) -> Self {
@@ -287,7 +287,7 @@ extension Memory.Map {
 #if os(Windows)
     extension Memory.Map {
         public static func anonymous(
-            length: Kernel.File.Size,
+            length: Windows.Kernel.File.Size,
             access: Access = [.read, .write],
             sharing: Sharing = .private
         ) throws(Memory.Error) -> Self {
@@ -333,9 +333,9 @@ extension Memory.Map {
     extension Memory.Map {
 
         public init(
-            fileDescriptor: borrowing Kernel.Descriptor,
-            mmapOffset: Kernel.File.Offset,
-            length: Kernel.File.Size,
+            fileDescriptor: borrowing POSIX.Kernel.Descriptor,
+            mmapOffset: POSIX.Kernel.File.Offset,
+            length: POSIX.Kernel.File.Size,
             access: Access = [.read, .write],
             sharing: Sharing = .shared
         ) throws(Memory.Error) {
@@ -394,7 +394,7 @@ extension Memory.Map {
     extension Memory.Map {
 
         public consuming func remap(
-            fileDescriptor: borrowing Kernel.Descriptor,
+            fileDescriptor: borrowing POSIX.Kernel.Descriptor,
             range: Range
         ) throws(Memory.Error) -> Self {
             let capturedAccess = access
@@ -417,7 +417,7 @@ extension Memory.Map {
 #if os(Windows)
     extension Memory.Map {
         public consuming func remap(
-            fileHandle: borrowing Kernel.Descriptor,
+            fileHandle: borrowing Windows.Kernel.Descriptor,
             range: Range
         ) throws(Memory.Error) -> Self {
             let capturedAccess = access

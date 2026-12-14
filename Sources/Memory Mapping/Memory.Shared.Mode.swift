@@ -8,11 +8,11 @@ extension Memory.Shared {
 
         public let options: Memory.Shared.Options
 
-        public let permissions: Kernel.File.Permissions
+        public let permissions: POSIX.Kernel.File.Permissions
 
         public init(
             access: Memory.Shared.Access,
-            permissions: Kernel.File.Permissions = .ownerReadWrite,
+            permissions: POSIX.Kernel.File.Permissions = .ownerReadWrite,
             options: Memory.Shared.Options = []
         ) {
             self.access = access

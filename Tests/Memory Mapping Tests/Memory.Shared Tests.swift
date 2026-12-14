@@ -73,7 +73,7 @@ extension Memory.Shared.Test.Unit {
             let name = "/swift-memory-test-\(UInt32.random(in: 0..<UInt32.max))"
             defer { try? Memory.Shared.unlink(name: name) }
 
-            let fd: Kernel.File.Descriptor
+            let fd: POSIX.Kernel.File.Descriptor
             do throws(Memory.Error) {
                 fd = try Memory.Shared.open(name: name, mode: .create.exclusive)
             } catch {
@@ -89,7 +89,7 @@ extension Memory.Shared.Test.Unit {
             let name = "/swift-memory-test-excl-\(UInt32.random(in: 0..<UInt32.max))"
             defer { try? Memory.Shared.unlink(name: name) }
 
-            let fd1: Kernel.File.Descriptor
+            let fd1: POSIX.Kernel.File.Descriptor
             do throws(Memory.Error) {
                 fd1 = try Memory.Shared.open(name: name, mode: .create.exclusive)
             } catch {
@@ -125,7 +125,7 @@ extension Memory.Shared.Test.Unit {
         func `unlink removes shared memory`() throws {
             let name = "/swift-memory-test-unlink-\(UInt32.random(in: 0..<UInt32.max))"
 
-            let fd: Kernel.File.Descriptor
+            let fd: POSIX.Kernel.File.Descriptor
             do throws(Memory.Error) {
                 fd = try Memory.Shared.open(name: name, mode: .create.exclusive)
             } catch {
