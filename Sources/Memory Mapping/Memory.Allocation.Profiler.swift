@@ -4,6 +4,8 @@ import Synchronization
 extension Memory.Allocation {
 
     public final class Profiler: Sendable {
+        // swift-linter:disable:next lock without reason
+        // REASON: guards allocation measurements appended by profile(), whose synchronous overload measures a synchronous operation.
         internal let measurements: Mutex<[Memory.Allocation.Statistics]>
 
         public init() {

@@ -3,6 +3,8 @@ import Synchronization
 extension Memory.Allocation.Peak {
 
     public final class Tracker: Sendable {
+        // swift-linter:disable:next lock without reason
+        // REASON: guards peak memory samples; sample() is a synchronous measuring call made from any thread around the measured code.
         private let state: Mutex<State>
         private let baseline: Memory.Allocation.Statistics
 
