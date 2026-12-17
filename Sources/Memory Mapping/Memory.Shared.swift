@@ -7,9 +7,9 @@ public import Kernel
         public static func open(
             name: Swift.String,
             mode: Mode
-        ) throws(Memory.Error) -> POSIX.Kernel.Descriptor {
+        ) throws(Memory.Error) -> Kernel.Descriptor {
 
-            var fd: POSIX.Kernel.Descriptor? = nil
+            var fd: Kernel.Descriptor? = nil
             var openError: Memory.Shared.Error? = nil
             name.withCString { namePtr in
                 do throws(Self.Error) {
@@ -55,9 +55,9 @@ public import Kernel
 
         public static func open(
             name: Swift.String,
-            size: Windows.Kernel.File.Size,
+            size: Kernel.File.Size,
             mode: Mode
-        ) throws(Memory.Error) -> Windows.Kernel.Descriptor {
+        ) throws(Memory.Error) -> Kernel.Descriptor {
             do throws(Self.Error) {
                 return try Self.open(
                     name: name,
@@ -73,7 +73,7 @@ public import Kernel
         public static func open(
             name: Swift.String,
             mode: Mode
-        ) throws(Memory.Error) -> Windows.Kernel.Descriptor {
+        ) throws(Memory.Error) -> Kernel.Descriptor {
             do throws(Self.Error) {
                 return try Self.open(
                     name: name,
@@ -85,9 +85,9 @@ public import Kernel
         }
 
         public static func close(
-            _ descriptor: consuming Windows.Kernel.Descriptor
-        ) throws(Windows.Kernel.Close.Error) {
-            try Windows.Kernel.Close.close(descriptor)
+            _ descriptor: consuming Kernel.Descriptor
+        ) throws(Kernel.Close.Error) {
+            try Kernel.Close.close(descriptor)
         }
     }
 

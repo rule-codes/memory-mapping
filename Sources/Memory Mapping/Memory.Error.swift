@@ -16,9 +16,9 @@ extension Memory {
 
         case lock(Memory.Lock.Error)
 
-        case fileLock(POSIX.Kernel.Lock.Error)
+        case fileLock(Kernel.Lock.Error)
 
-        case stat(POSIX.Kernel.File.Stats.Error)
+        case stat(Kernel.File.Stats.Error)
     }
 }
 
